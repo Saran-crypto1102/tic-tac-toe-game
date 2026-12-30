@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Game</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #17152e, #35245c);
+  color: white;
+}
+
+.game {
+  text-align: center;
+  padding: 30px;
+  width: 340px;
+  background: #211e3e;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #0006;
+}
+
+h1 { color: #c5a5ff; }
+
+#status {
+  margin: 20px;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.cell {
+  height: 85px;
+  border: none;
+  border-radius: 12px;
+  background: #39335e;
+  color: white;
+  font-size: 38px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.cell:hover { background: #51467e; }
+.cell.x { color: #65d9ff; }
+.cell.o { color: #ff91c8; }
+
+button#restart {
+  margin-top: 22px;
+  padding: 12px 25px;
+  background: #a879ff;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button#restart:hover { background: #8955e8; }
+</style>
+</head>
+
+<body>
+<div class="game">
+  <h1>🎮 Tic Tac Toe</h1>
+  <p id="status">Player X's turn</p>
+
+  <div class="board" id="board">
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+    <button class="cell"></button>
+  </div>
+
+  <button id="restart">Restart Game</button>
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const restart = document.getElementById("restart");
+
+let currentPlayer = "X";
+let gameActive = true;
+let board = ["", "", "", "", "", "", "", "", ""];
+
+const winningPatterns = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8],
+  [0, 3, 6], [1, 4, 7], [2, 5, 8],
+  [0, 4, 8], [2, 4, 6]
+];
+
+function playMove(index) {
+  if (!gameActive || board[index] !== "") return;
+
+  board[index] = currentPlayer;
+  cells[index].textContent = currentPlayer;
+  cells[index].classList.add(currentPlayer.toLowerCase());
+
+  const won = winningPatterns.some(pattern =>
+    pattern.every(position => board[position] === currentPlayer)
+  );
+
+  if (won) {
+    statusText.textContent = `🎉 Player ${currentPlayer} wins!`;
+    gameActive = false;
+    return;
+  }
+
+  if (board.every(cell => cell !== "")) {
+    statusText.textContent = "It's a draw!";
+    gameActive = false;
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+  statusText.textContent = `Player ${currentPlayer}'s turn`;
+}
+
+cells.forEach((cell, index) => {
+  cell.addEventListener("click", () => playMove(index));
+});
+
+restart.addEventListener("click", () => {
+  board = ["", "", "", "", "", "", "", "", ""];
+  currentPlayer = "X";
+  gameActive = true;
+
+  cells.forEach(cell => {
+    cell.textContent = "";
+    cell.classList.remove("x", "o");
+  });
+
+  statusText.textContent = "Player X's turn";
+});
+</script>
+</body>
+</html>
